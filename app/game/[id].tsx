@@ -237,7 +237,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.card, colors.cardElevated]}
+                    colors={[colors.cardElevated, colors.card]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>↑</Text>
@@ -253,7 +253,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.card, colors.cardElevated]}
+                    colors={[colors.cardElevated, colors.card]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>←</Text>
@@ -279,7 +279,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.card, colors.cardElevated]}
+                    colors={[colors.cardElevated, colors.card]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>→</Text>
@@ -295,7 +295,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.card, colors.cardElevated]}
+                    colors={[colors.cardElevated, colors.card]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>↓</Text>
@@ -430,13 +430,16 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.primary,
   },
   controlText: {
     fontSize: 32,
     color: colors.primary,
     fontWeight: '700',
+    textShadowColor: 'rgba(139, 92, 246, 0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   restartButtonWrapper: {
     shadowColor: colors.secondary,
