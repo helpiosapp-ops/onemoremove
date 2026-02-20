@@ -9,15 +9,16 @@ import * as Haptics from 'expo-haptics';
 
 export default function ResultScreen() {
   const router = useRouter();
-  const { id, moves } = useLocalSearchParams();
+  const { id, moves, status } = useLocalSearchParams();
   const levelId = parseInt(id as string, 10);
   const moveCount = parseInt(moves as string, 10);
+  const resultStatus = (status as string) || 'win';
 
   const [level, setLevel] = useState<Level | null>(null);
   const [bestMoves, setBestMoves] = useState<number | null>(null);
 
   useEffect(() => {
-    console.log('Result screen loaded - Level:', levelId, 'Moves:', moveCount);
+    console.log('Result screen loaded - Level:', levelId, 'Moves:', moveCount, 'Status:', resultStatus);
     loadData();
   }, [levelId]);
 
@@ -50,6 +51,12 @@ export default function ResultScreen() {
     router.push('/levels');
   };
 
+  const handleGoHome = () => {
+    console.log('User tapped Home button');
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push('/');
+  };
+
   if (!level) {
     return (
       <SafeAreaView style={styles.container}>
@@ -61,16 +68,19 @@ export default function ResultScreen() {
     );
   }
 
+  const isWin = resultStatus === 'win';
   const difference = moveCount - level.optimal_moves;
   const isPerfect = moveCount === level.optimal_moves;
   const isNewBest = bestMoves === null || moveCount < bestMoves;
 
-  const resultTitle = isPerfect ? 'Perfect!' : 'Completed!';
-  const resultMessage = isPerfect
-    ? 'You found the optimal solution!'
-    : difference === 1
-    ? 'You were only 1 move away!'
-    : `You were only ${difference} moves away!`;
+  const resultTitle = isWin ? (isPerfect ? 'Perfect!' : 'Completed!') : 'Out of Moves!';
+  const resultMessage = isWin
+    ? isPerfect
+      ? 'You found the optimal solution!'
+      : difference === 1
+      ? 'You were only 1 move away!'
+      : `You were only ${difference} moves away!`
+    : `You used all ${level.max_moves} moves. Keep trying!`;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -78,27 +88,25 @@ export default function ResultScreen() {
       
       <View style={styles.content}>
         <View style={styles.resultCard}>
-          <Text style={styles.resultTitle}>{resultTitle}</Text>
+          <Text style={[styles.resultTitle, !isWin && styles.loseTitle]}>{resultTitle}</Text>
           
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
               <Text style={styles.statLabel}>Your Moves</Text>
-              <Text style={styles.statValue}>{moveCount}</Text>
+              <Text style={[styles.statValue, !isWin && styles.loseValue]}>{moveCount}</Text>
             </View>
             
             <View style={styles.statDivider} />
             
             <View style={styles.statItem}>
-              <Text style={styles.statLabel}>Optimal</Text>
-              <Text style={styles.statValue}>{level.optimal_moves}</Text>
+              <Text style={styles.statLabel}>{isWin ? 'Optimal' : 'Max Allowed'}</Text>
+              <Text style={styles.statValue}>{isWin ? level.optimal_moves : level.max_moves}</Text>
             </View>
           </View>
           
-          {!isPerfect && (
-            <Text style={styles.resultMessage}>{resultMessage}</Text>
-          )}
+          <Text style={styles.resultMessage}>{resultMessage}</Text>
           
-          {isNewBest && (
+          {isWin && isNewBest && (
             <View style={styles.newBestBadge}>
               <Text style={styles.newBestText}>🏆 New Best!</Text>
             </View>
@@ -106,13 +114,21 @@ export default function ResultScreen() {
         </View>
 
         <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.button} onPress={handleNextLevel}>
-            <Text style={styles.buttonText}>Next Level</Text>
-          </TouchableOpacity>
+          {isWin && (
+            <TouchableOpacity style={styles.button} onPress={handleNextLevel}>
+              <Text style={styles.buttonText}>Next Level</Text>
+            </TouchableOpacity>
+          )}
           
           <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={handleTryAgain}>
             <Text style={[styles.buttonText, styles.secondaryButtonText]}>Try Again</Text>
           </TouchableOpacity>
+          
+          {!isWin && (
+            <TouchableOpacity style={[styles.button, styles.homeButton]} onPress={handleGoHome}>
+              <Text style={[styles.buttonText, styles.homeButtonText]}>Home</Text>
+            </TouchableOpacity>
+          )}
           
           <TouchableOpacity style={[styles.button, styles.tertiaryButton]} onPress={handleBackToLevels}>
             <Text style={[styles.buttonText, styles.tertiaryButtonText]}>Back to Levels</Text>
@@ -162,6 +178,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: 24,
   },
+  loseTitle: {
+    color: '#FF3B30',
+  },
   statsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -180,6 +199,9 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontWeight: '700',
     color: colors.primary,
+  },
+  loseValue: {
+    color: '#FF3B30',
   },
   statDivider: {
     width: 1,
@@ -234,6 +256,12 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: colors.primary,
+  },
+  homeButton: {
+    backgroundColor: colors.accent,
+  },
+  homeButtonText: {
+    color: '#FFFFFF',
   },
   tertiaryButton: {
     backgroundColor: 'transparent',

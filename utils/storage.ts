@@ -13,6 +13,7 @@ export interface Level {
   exit_y: number;
   obstacles: string; // JSON string
   optimal_moves: number;
+  max_moves: number; // New: maximum moves before losing
   unlocked: boolean;
 }
 
@@ -22,9 +23,41 @@ export interface Progress {
   completed: boolean;
 }
 
-// Initialize default levels
-const DEFAULT_LEVELS: Level[] = [
-  {
+// Helper to generate random obstacles
+function generateObstacles(
+  gridSize: number,
+  count: number,
+  start: { x: number; y: number },
+  exit: { x: number; y: number }
+): { x: number; y: number }[] {
+  const obstacles: { x: number; y: number }[] = [];
+  let attempts = 0;
+  const maxAttempts = count * 10;
+
+  while (obstacles.length < count && attempts < maxAttempts) {
+    attempts++;
+    const x = Math.floor(Math.random() * gridSize);
+    const y = Math.floor(Math.random() * gridSize);
+
+    // Ensure obstacles don't block start or exit, or overlap
+    if (
+      !(x === start.x && y === start.y) &&
+      !(x === exit.x && y === exit.y) &&
+      !obstacles.some(o => o.x === x && o.y === y)
+    ) {
+      obstacles.push({ x, y });
+    }
+  }
+
+  return obstacles;
+}
+
+// Generate all 105 levels (5 initial + 100 new)
+function generateAllLevels(): Level[] {
+  const levels: Level[] = [];
+
+  // Initial 5 handcrafted levels
+  levels.push({
     level_id: 1,
     grid_size: 4,
     start_x: 0,
@@ -33,9 +66,11 @@ const DEFAULT_LEVELS: Level[] = [
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }]),
     optimal_moves: 6,
+    max_moves: 12,
     unlocked: true,
-  },
-  {
+  });
+
+  levels.push({
     level_id: 2,
     grid_size: 5,
     start_x: 0,
@@ -44,9 +79,11 @@ const DEFAULT_LEVELS: Level[] = [
     exit_y: 4,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }]),
     optimal_moves: 8,
+    max_moves: 16,
     unlocked: false,
-  },
-  {
+  });
+
+  levels.push({
     level_id: 3,
     grid_size: 5,
     start_x: 0,
@@ -55,9 +92,11 @@ const DEFAULT_LEVELS: Level[] = [
     exit_y: 2,
     obstacles: JSON.stringify([{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 2, y: 4 }]),
     optimal_moves: 8,
+    max_moves: 16,
     unlocked: false,
-  },
-  {
+  });
+
+  levels.push({
     level_id: 4,
     grid_size: 6,
     start_x: 0,
@@ -66,9 +105,11 @@ const DEFAULT_LEVELS: Level[] = [
     exit_y: 5,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 4 }]),
     optimal_moves: 10,
+    max_moves: 20,
     unlocked: false,
-  },
-  {
+  });
+
+  levels.push({
     level_id: 5,
     grid_size: 6,
     start_x: 0,
@@ -77,9 +118,66 @@ const DEFAULT_LEVELS: Level[] = [
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 2, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 1 }, { x: 3, y: 4 }]),
     optimal_moves: 9,
+    max_moves: 18,
     unlocked: false,
-  },
-];
+  });
+
+  // Generate 100 new levels with increasing difficulty
+  for (let i = 0; i < 100; i++) {
+    const levelId = 6 + i;
+    
+    // Grid size increases every 20 levels (4 -> 5 -> 6 -> 7 -> 8)
+    const baseGridSize = 4;
+    const gridSize = Math.min(baseGridSize + Math.floor(i / 20), 8);
+    
+    // Obstacle count increases with level
+    const minObstacles = 2;
+    const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 3);
+    const obstacleCount = Math.min(
+      minObstacles + Math.floor(i / 10),
+      maxObstaclesForGrid
+    );
+    
+    // Start and exit positions
+    const startX = 0;
+    const startY = 0;
+    const exitX = gridSize - 1;
+    const exitY = gridSize - 1;
+    
+    // Generate obstacles
+    const obstacles = generateObstacles(
+      gridSize,
+      obstacleCount,
+      { x: startX, y: startY },
+      { x: exitX, y: exitY }
+    );
+    
+    // Calculate optimal moves (heuristic: Manhattan distance + obstacle penalty)
+    const manhattanDistance = Math.abs(exitX - startX) + Math.abs(exitY - startY);
+    const obstaclePenalty = Math.floor(obstacleCount * 1.5);
+    const optimalMoves = manhattanDistance + obstaclePenalty;
+    
+    // Max moves is 2x optimal moves
+    const maxMoves = optimalMoves * 2;
+    
+    levels.push({
+      level_id: levelId,
+      grid_size: gridSize,
+      start_x: startX,
+      start_y: startY,
+      exit_x: exitX,
+      exit_y: exitY,
+      obstacles: JSON.stringify(obstacles),
+      optimal_moves: optimalMoves,
+      max_moves: maxMoves,
+      unlocked: false,
+    });
+  }
+
+  return levels;
+}
+
+const DEFAULT_LEVELS: Level[] = generateAllLevels();
 
 export async function initializeLevels(): Promise<void> {
   console.log('Initializing levels...');
@@ -87,7 +185,14 @@ export async function initializeLevels(): Promise<void> {
     const existingLevels = await AsyncStorage.getItem(LEVELS_KEY);
     if (!existingLevels) {
       await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
-      console.log('Default levels initialized');
+      console.log('Default levels initialized - Total:', DEFAULT_LEVELS.length);
+    } else {
+      // Check if we need to update levels (in case we added new ones)
+      const existing = JSON.parse(existingLevels);
+      if (existing.length < DEFAULT_LEVELS.length) {
+        console.log('Updating levels from', existing.length, 'to', DEFAULT_LEVELS.length);
+        await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
+      }
     }
   } catch (error) {
     console.error('Error initializing levels:', error);

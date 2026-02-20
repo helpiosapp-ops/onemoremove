@@ -74,9 +74,18 @@ export default function GameScreen() {
     const newMoveCount = moveCount + 1;
     setMoveCount(newMoveCount);
 
+    // Check win condition
     if (newX === level.exit_x && newY === level.exit_y) {
       console.log('Level completed! Moves:', newMoveCount);
       handleWin(newMoveCount);
+      return;
+    }
+
+    // Check lose condition (exceeded max moves)
+    if (newMoveCount >= level.max_moves) {
+      console.log('Level failed! Exceeded max moves:', level.max_moves);
+      handleLose(newMoveCount);
+      return;
     }
   };
 
@@ -85,7 +94,13 @@ export default function GameScreen() {
     await saveProgress(levelId, moves, true);
     await unlockLevel(levelId + 1);
     console.log('Progress saved, navigating to result screen');
-    router.push(`/result/${levelId}?moves=${moves}`);
+    router.push(`/result/${levelId}?moves=${moves}&status=win`);
+  };
+
+  const handleLose = async (moves: number) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    console.log('Navigating to result screen with lose status');
+    router.push(`/result/${levelId}?moves=${moves}&status=lose`);
   };
 
   const handleRestart = () => {
@@ -111,6 +126,8 @@ export default function GameScreen() {
   }
 
   const cellSize = MAX_GRID_SIZE / level.grid_size;
+  const movesRemaining = level.max_moves - moveCount;
+  const isLowOnMoves = movesRemaining <= 3;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -118,8 +135,16 @@ export default function GameScreen() {
       
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.moveCounter}>Moves: {moveCount}</Text>
-          <Text style={styles.optimal}>Optimal: {level.optimal_moves}</Text>
+          <View>
+            <Text style={styles.moveCounter}>Moves: {moveCount}</Text>
+            <Text style={[styles.movesRemaining, isLowOnMoves && styles.movesRemainingWarning]}>
+              {movesRemaining} left
+            </Text>
+          </View>
+          <View style={styles.optimalContainer}>
+            <Text style={styles.optimal}>Optimal: {level.optimal_moves}</Text>
+            <Text style={styles.maxMoves}>Max: {level.max_moves}</Text>
+          </View>
         </View>
 
         <View style={[styles.gridContainer, { width: MAX_GRID_SIZE, height: MAX_GRID_SIZE }]}>
@@ -211,9 +236,26 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
   },
+  movesRemaining: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  movesRemainingWarning: {
+    color: '#FF3B30',
+    fontWeight: '600',
+  },
+  optimalContainer: {
+    alignItems: 'flex-end',
+  },
   optimal: {
     fontSize: 16,
     color: colors.textSecondary,
+  },
+  maxMoves: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
   gridContainer: {
     backgroundColor: colors.gridBackground,
