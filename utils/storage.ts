@@ -56,7 +56,7 @@ function generateObstacles(
 function generateAllLevels(): Level[] {
   const levels: Level[] = [];
 
-  // Initial 5 handcrafted levels
+  // Initial 5 handcrafted levels - MADE HARDER
   levels.push({
     level_id: 1,
     grid_size: 4,
@@ -66,7 +66,7 @@ function generateAllLevels(): Level[] {
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }]),
     optimal_moves: 6,
-    max_moves: 12,
+    max_moves: 9, // Reduced from 12 to 9
     unlocked: true,
   });
 
@@ -79,7 +79,7 @@ function generateAllLevels(): Level[] {
     exit_y: 4,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }]),
     optimal_moves: 8,
-    max_moves: 16,
+    max_moves: 12, // Reduced from 16 to 12
     unlocked: false,
   });
 
@@ -92,7 +92,7 @@ function generateAllLevels(): Level[] {
     exit_y: 2,
     obstacles: JSON.stringify([{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 2, y: 4 }]),
     optimal_moves: 8,
-    max_moves: 16,
+    max_moves: 11, // Reduced from 16 to 11
     unlocked: false,
   });
 
@@ -105,7 +105,7 @@ function generateAllLevels(): Level[] {
     exit_y: 5,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 4 }]),
     optimal_moves: 10,
-    max_moves: 20,
+    max_moves: 14, // Reduced from 20 to 14
     unlocked: false,
   });
 
@@ -118,7 +118,7 @@ function generateAllLevels(): Level[] {
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 2, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 1 }, { x: 3, y: 4 }]),
     optimal_moves: 9,
-    max_moves: 18,
+    max_moves: 13, // Reduced from 18 to 13
     unlocked: false,
   });
 
@@ -130,11 +130,11 @@ function generateAllLevels(): Level[] {
     const baseGridSize = 4;
     const gridSize = Math.min(baseGridSize + Math.floor(i / 20), 8);
     
-    // Obstacle count increases with level
-    const minObstacles = 2;
+    // Obstacle count increases with level - MORE OBSTACLES
+    const minObstacles = 3; // Increased from 2 to 3
     const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 3);
     const obstacleCount = Math.min(
-      minObstacles + Math.floor(i / 10),
+      minObstacles + Math.floor(i / 8), // Increased faster (was /10, now /8)
       maxObstaclesForGrid
     );
     
@@ -153,12 +153,13 @@ function generateAllLevels(): Level[] {
     );
     
     // Calculate optimal moves (heuristic: Manhattan distance + obstacle penalty)
+    // MADE TIGHTER - reduced obstacle penalty
     const manhattanDistance = Math.abs(exitX - startX) + Math.abs(exitY - startY);
-    const obstaclePenalty = Math.floor(obstacleCount * 1.5);
+    const obstaclePenalty = Math.floor(obstacleCount * 1.2); // Reduced from 1.5 to 1.2
     const optimalMoves = manhattanDistance + obstaclePenalty;
     
-    // Max moves is 2x optimal moves
-    const maxMoves = optimalMoves * 2;
+    // Max moves is now 1.5x optimal moves (was 2x) - MUCH HARDER
+    const maxMoves = Math.ceil(optimalMoves * 1.5);
     
     levels.push({
       level_id: levelId,
