@@ -237,7 +237,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.cardElevated, colors.card]}
+                    colors={[colors.primary, colors.primaryDark]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>↑</Text>
@@ -253,7 +253,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.cardElevated, colors.card]}
+                    colors={[colors.primary, colors.primaryDark]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>←</Text>
@@ -279,7 +279,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.cardElevated, colors.card]}
+                    colors={[colors.primary, colors.primaryDark]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>→</Text>
@@ -295,7 +295,7 @@ export default function GameScreen() {
                   activeOpacity={0.7}
                 >
                   <LinearGradient
-                    colors={[colors.cardElevated, colors.card]}
+                    colors={[colors.primary, colors.primaryDark]}
                     style={styles.controlButton}
                   >
                     <Text style={styles.controlText}>↓</Text>
@@ -431,13 +431,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: colors.primary,
+    borderColor: colors.primaryLight,
   },
   controlText: {
     fontSize: 32,
-    color: colors.primary,
+    color: colors.text,
     fontWeight: '700',
-    textShadowColor: 'rgba(139, 92, 246, 0.5)',
+    textShadowColor: 'rgba(255, 255, 255, 0.3)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 8,
   },
