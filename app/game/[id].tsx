@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,7 +8,7 @@ import { colors } from '@/styles/commonStyles';
 import { getLevel, saveProgress, unlockLevel, Level } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 const GRID_PADDING = 40;
 const MAX_GRID_SIZE = width - GRID_PADDING * 2;
 
@@ -149,7 +149,7 @@ export default function GameScreen() {
         colors={[colors.background, colors.backgroundSecondary]}
         style={styles.gradient}
       >
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
           <Stack.Screen 
             options={{ 
               headerShown: true, 
@@ -164,7 +164,11 @@ export default function GameScreen() {
             }} 
           />
           
-          <View style={styles.content}>
+          <ScrollView 
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.header}>
               <View style={styles.statsCard}>
                 <Text style={styles.statsLabel}>Moves</Text>
@@ -304,7 +308,7 @@ export default function GameScreen() {
                 <View style={styles.controlSpacer} />
               </View>
             </View>
-          </View>
+          </ScrollView>
         </SafeAreaView>
       </LinearGradient>
     </View>
@@ -322,10 +326,13 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
-  content: {
+  scrollView: {
     flex: 1,
+  },
+  scrollContent: {
     alignItems: 'center',
-    paddingTop: 20,
+    paddingTop: 16,
+    paddingBottom: 40,
   },
   centered: {
     flex: 1,
@@ -340,40 +347,40 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: MAX_GRID_SIZE,
-    marginBottom: 24,
-    gap: 12,
+    marginBottom: 20,
+    gap: 10,
   },
   statsCard: {
     flex: 1,
     backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 14,
+    padding: 12,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
   },
   statsLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: colors.textSecondary,
     fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: 4,
+    letterSpacing: 0.8,
+    marginBottom: 2,
   },
   statsValue: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '800',
     color: colors.text,
   },
   statsValueSmall: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
     color: colors.text,
   },
   movesRemaining: {
-    fontSize: 12,
+    fontSize: 11,
     color: colors.textSecondary,
-    marginTop: 4,
+    marginTop: 2,
   },
   movesRemainingWarning: {
     color: colors.error,
@@ -385,6 +392,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 10,
+    marginBottom: 24,
   },
   gridContainer: {
     backgroundColor: colors.gridBackground,
@@ -410,12 +418,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   controls: {
-    marginTop: 40,
-    gap: 12,
+    gap: 10,
+    paddingBottom: 20,
   },
   controlRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   controlButtonWrapper: {
     shadowColor: colors.primary,
@@ -425,16 +433,16 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   controlButton: {
-    width: 70,
-    height: 70,
-    borderRadius: 16,
+    width: 64,
+    height: 64,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.primaryLight,
   },
   controlText: {
-    fontSize: 32,
+    fontSize: 30,
     color: colors.text,
     fontWeight: '700',
     textShadowColor: 'rgba(255, 255, 255, 0.3)',
@@ -449,18 +457,18 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   restartButton: {
-    width: 70,
-    height: 70,
-    borderRadius: 16,
+    width: 64,
+    height: 64,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
   restartText: {
-    fontSize: 32,
+    fontSize: 30,
     color: colors.text,
     fontWeight: '700',
   },
   controlSpacer: {
-    width: 70,
+    width: 64,
   },
 });
