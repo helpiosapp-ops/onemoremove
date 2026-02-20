@@ -74,13 +74,18 @@ export default function ResultScreen() {
   const isNewBest = bestMoves === null || moveCount < bestMoves;
 
   const resultTitle = isWin ? (isPerfect ? 'Perfect!' : 'Completed!') : 'Out of Moves!';
-  const resultMessage = isWin
-    ? isPerfect
-      ? 'You found the optimal solution!'
-      : difference === 1
-      ? 'You were only 1 move away!'
-      : `You were only ${difference} moves away!`
-    : `You used all ${level.max_moves} moves. Keep trying!`;
+  
+  let resultMessage = '';
+  if (isWin) {
+    resultMessage = isPerfect ? 'You found the optimal solution!' : 'Great job!';
+  } else {
+    const movesFromOptimal = moveCount - level.optimal_moves;
+    if (movesFromOptimal === 1) {
+      resultMessage = 'You were only 1 move away from optimal!';
+    } else {
+      resultMessage = `You were only ${movesFromOptimal} moves away from optimal!`;
+    }
+  }
 
   return (
     <SafeAreaView style={styles.container}>
