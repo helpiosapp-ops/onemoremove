@@ -52,11 +52,48 @@ function generateObstacles(
   return obstacles;
 }
 
+// Calculate difficulty-appropriate moves for a level
+function calculateMovesForLevel(
+  levelId: number,
+  gridSize: number,
+  obstacleCount: number,
+  manhattanDistance: number
+): { optimal: number; max: number } {
+  // Base difficulty progression
+  const difficultyTier = Math.floor((levelId - 1) / 10); // 0-10 levels per tier
+  
+  // Early levels (1-20): More forgiving
+  if (levelId <= 20) {
+    const optimal = Math.max(manhattanDistance + Math.floor(obstacleCount * 0.5), manhattanDistance + 1);
+    const max = optimal + Math.ceil(optimal * 0.6); // 60% extra moves
+    return { optimal, max };
+  }
+  
+  // Mid levels (21-50): Moderate difficulty
+  if (levelId <= 50) {
+    const optimal = manhattanDistance + Math.floor(obstacleCount * 0.8);
+    const max = optimal + Math.ceil(optimal * 0.5); // 50% extra moves
+    return { optimal, max };
+  }
+  
+  // Advanced levels (51-80): Challenging
+  if (levelId <= 80) {
+    const optimal = manhattanDistance + Math.floor(obstacleCount * 1.0);
+    const max = optimal + Math.ceil(optimal * 0.4); // 40% extra moves
+    return { optimal, max };
+  }
+  
+  // Expert levels (81-105): Very tight
+  const optimal = manhattanDistance + Math.floor(obstacleCount * 1.2);
+  const max = optimal + Math.ceil(optimal * 0.3); // 30% extra moves
+  return { optimal, max };
+}
+
 // Generate all 105 levels (5 initial + 100 new)
 function generateAllLevels(): Level[] {
   const levels: Level[] = [];
 
-  // Initial 5 handcrafted levels - MADE HARDER
+  // Initial 5 handcrafted levels with proper difficulty curve
   levels.push({
     level_id: 1,
     grid_size: 4,
@@ -65,8 +102,8 @@ function generateAllLevels(): Level[] {
     exit_x: 3,
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }]),
-    optimal_moves: 6,
-    max_moves: 9, // Reduced from 12 to 9
+    optimal_moves: 7,
+    max_moves: 11, // Beginner friendly
     unlocked: true,
   });
 
@@ -78,8 +115,8 @@ function generateAllLevels(): Level[] {
     exit_x: 4,
     exit_y: 4,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }]),
-    optimal_moves: 8,
-    max_moves: 12, // Reduced from 16 to 12
+    optimal_moves: 9,
+    max_moves: 14,
     unlocked: false,
   });
 
@@ -92,7 +129,7 @@ function generateAllLevels(): Level[] {
     exit_y: 2,
     obstacles: JSON.stringify([{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 2, y: 4 }]),
     optimal_moves: 8,
-    max_moves: 11, // Reduced from 16 to 11
+    max_moves: 13,
     unlocked: false,
   });
 
@@ -104,8 +141,8 @@ function generateAllLevels(): Level[] {
     exit_x: 5,
     exit_y: 5,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 4 }]),
-    optimal_moves: 10,
-    max_moves: 14, // Reduced from 20 to 14
+    optimal_moves: 12,
+    max_moves: 18,
     unlocked: false,
   });
 
@@ -117,8 +154,8 @@ function generateAllLevels(): Level[] {
     exit_x: 5,
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 2, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 1 }, { x: 3, y: 4 }]),
-    optimal_moves: 9,
-    max_moves: 13, // Reduced from 18 to 13
+    optimal_moves: 10,
+    max_moves: 15,
     unlocked: false,
   });
 
@@ -130,11 +167,11 @@ function generateAllLevels(): Level[] {
     const baseGridSize = 4;
     const gridSize = Math.min(baseGridSize + Math.floor(i / 20), 8);
     
-    // Obstacle count increases with level - MORE OBSTACLES
-    const minObstacles = 3; // Increased from 2 to 3
+    // Obstacle count increases with level
+    const minObstacles = 2;
     const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 3);
     const obstacleCount = Math.min(
-      minObstacles + Math.floor(i / 8), // Increased faster (was /10, now /8)
+      minObstacles + Math.floor(i / 8),
       maxObstaclesForGrid
     );
     
@@ -152,14 +189,9 @@ function generateAllLevels(): Level[] {
       { x: exitX, y: exitY }
     );
     
-    // Calculate optimal moves (heuristic: Manhattan distance + obstacle penalty)
-    // MADE TIGHTER - reduced obstacle penalty
+    // Calculate moves based on difficulty tier
     const manhattanDistance = Math.abs(exitX - startX) + Math.abs(exitY - startY);
-    const obstaclePenalty = Math.floor(obstacleCount * 1.2); // Reduced from 1.5 to 1.2
-    const optimalMoves = manhattanDistance + obstaclePenalty;
-    
-    // Max moves is now 1.5x optimal moves (was 2x) - MUCH HARDER
-    const maxMoves = Math.ceil(optimalMoves * 1.5);
+    const { optimal, max } = calculateMovesForLevel(levelId, gridSize, obstacleCount, manhattanDistance);
     
     levels.push({
       level_id: levelId,
@@ -169,8 +201,8 @@ function generateAllLevels(): Level[] {
       exit_x: exitX,
       exit_y: exitY,
       obstacles: JSON.stringify(obstacles),
-      optimal_moves: optimalMoves,
-      max_moves: maxMoves,
+      optimal_moves: optimal,
+      max_moves: max,
       unlocked: false,
     });
   }
