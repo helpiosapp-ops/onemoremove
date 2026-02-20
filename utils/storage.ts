@@ -23,33 +23,101 @@ export interface Progress {
   completed: boolean;
 }
 
-// Helper to generate random obstacles
+// BFS pathfinding to verify level is solvable and calculate actual optimal moves
+function findShortestPath(
+  gridSize: number,
+  start: { x: number; y: number },
+  exit: { x: number; y: number },
+  obstacles: { x: number; y: number }[]
+): number | null {
+  const obstacleSet = new Set(obstacles.map(o => `${o.x},${o.y}`));
+  const visited = new Set<string>();
+  const queue: { x: number; y: number; distance: number }[] = [{ ...start, distance: 0 }];
+  
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const key = `${current.x},${current.y}`;
+    
+    if (current.x === exit.x && current.y === exit.y) {
+      return current.distance;
+    }
+    
+    if (visited.has(key)) continue;
+    visited.add(key);
+    
+    // Try all 4 directions
+    const directions = [
+      { dx: 0, dy: -1 }, // up
+      { dx: 0, dy: 1 },  // down
+      { dx: -1, dy: 0 }, // left
+      { dx: 1, dy: 0 },  // right
+    ];
+    
+    for (const dir of directions) {
+      const newX = current.x + dir.dx;
+      const newY = current.y + dir.dy;
+      const newKey = `${newX},${newY}`;
+      
+      // Check bounds
+      if (newX < 0 || newX >= gridSize || newY < 0 || newY >= gridSize) continue;
+      
+      // Check obstacles
+      if (obstacleSet.has(newKey)) continue;
+      
+      // Check if already visited
+      if (visited.has(newKey)) continue;
+      
+      queue.push({ x: newX, y: newY, distance: current.distance + 1 });
+    }
+  }
+  
+  return null; // No path found
+}
+
+// Helper to generate random obstacles with pathfinding validation
 function generateObstacles(
   gridSize: number,
   count: number,
   start: { x: number; y: number },
   exit: { x: number; y: number }
 ): { x: number; y: number }[] {
-  const obstacles: { x: number; y: number }[] = [];
   let attempts = 0;
-  const maxAttempts = count * 10;
-
-  while (obstacles.length < count && attempts < maxAttempts) {
+  const maxAttempts = 100;
+  
+  while (attempts < maxAttempts) {
     attempts++;
-    const x = Math.floor(Math.random() * gridSize);
-    const y = Math.floor(Math.random() * gridSize);
-
-    // Ensure obstacles don't block start or exit, or overlap
-    if (
-      !(x === start.x && y === start.y) &&
-      !(x === exit.x && y === exit.y) &&
-      !obstacles.some(o => o.x === x && o.y === y)
-    ) {
-      obstacles.push({ x, y });
+    const obstacles: { x: number; y: number }[] = [];
+    let obstacleAttempts = 0;
+    const maxObstacleAttempts = count * 10;
+    
+    while (obstacles.length < count && obstacleAttempts < maxObstacleAttempts) {
+      obstacleAttempts++;
+      const x = Math.floor(Math.random() * gridSize);
+      const y = Math.floor(Math.random() * gridSize);
+      
+      // Ensure obstacles don't block start or exit, or overlap
+      if (
+        !(x === start.x && y === start.y) &&
+        !(x === exit.x && y === exit.y) &&
+        !obstacles.some(o => o.x === x && o.y === y)
+      ) {
+        obstacles.push({ x, y });
+      }
     }
+    
+    // Verify this configuration is solvable
+    const pathLength = findShortestPath(gridSize, start, exit, obstacles);
+    if (pathLength !== null) {
+      console.log(`Generated solvable level with ${obstacles.length} obstacles, optimal path: ${pathLength} moves`);
+      return obstacles;
+    }
+    
+    console.log(`Attempt ${attempts}: Generated unsolvable level, retrying...`);
   }
-
-  return obstacles;
+  
+  // Fallback: return empty obstacles if we can't generate a valid configuration
+  console.warn('Could not generate valid obstacles after max attempts, using empty obstacles');
+  return [];
 }
 
 // SOPHISTICATED DIFFICULTY CALCULATION - Makes game MUCH harder with varied parameters
@@ -57,28 +125,10 @@ function calculateMovesForLevel(
   levelId: number,
   gridSize: number,
   obstacleCount: number,
-  manhattanDistance: number
+  actualOptimalMoves: number
 ): { optimal: number; max: number } {
-  // Difficulty tier (0-10 for 105 levels)
-  const tier = Math.floor((levelId - 1) / 10);
-  
-  // Complexity factor based on grid size and obstacles
-  const gridComplexity = gridSize * gridSize;
-  const obstacleDensity = obstacleCount / gridComplexity;
-  
-  // Base optimal calculation with non-linear scaling
-  let optimalBase = manhattanDistance;
-  
-  // Add obstacle penalty that scales with level and density
-  const obstaclePenalty = Math.floor(obstacleCount * (0.2 + tier * 0.08));
-  optimalBase += obstaclePenalty;
-  
-  // Add grid complexity penalty for larger grids
-  const gridPenalty = Math.floor((gridSize - 4) * 0.5);
-  optimalBase += gridPenalty;
-  
-  // Ensure minimum challenge
-  const optimal = Math.max(optimalBase, manhattanDistance + 2);
+  // Use the actual optimal path length from BFS
+  const optimal = actualOptimalMoves;
   
   // Calculate max moves with varying difficulty curves
   let maxMovesMultiplier: number;
@@ -125,7 +175,7 @@ function calculateMovesForLevel(
   
   // Calculate final max moves
   const maxBase = Math.floor(optimal * maxMovesMultiplier) + maxMovesBonus + variance;
-  const max = Math.max(maxBase, optimal + 1); // Always at least 1 move above optimal
+  const max = Math.max(maxBase, optimal + 2); // Always at least 2 moves above optimal for fairness
   
   return { optimal, max };
 }
@@ -210,7 +260,7 @@ function generateAllLevels(): Level[] {
     
     // Obstacle count increases aggressively
     const minObstacles = 4; // Start with 4 obstacles (was 3)
-    const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 2.2); // Allow more obstacles
+    const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 2.5); // Slightly reduced to ensure solvability
     const obstacleCount = Math.min(
       minObstacles + Math.floor(i / 5), // Increase every 5 levels (was 6)
       maxObstaclesForGrid
@@ -222,7 +272,7 @@ function generateAllLevels(): Level[] {
     const exitX = gridSize - 1;
     const exitY = gridSize - 1;
     
-    // Generate obstacles
+    // Generate obstacles with pathfinding validation
     const obstacles = generateObstacles(
       gridSize,
       obstacleCount,
@@ -230,9 +280,16 @@ function generateAllLevels(): Level[] {
       { x: exitX, y: exitY }
     );
     
+    // Calculate actual optimal moves using BFS
+    const actualOptimalMoves = findShortestPath(
+      gridSize,
+      { x: startX, y: startY },
+      { x: exitX, y: exitY },
+      obstacles
+    ) || (Math.abs(exitX - startX) + Math.abs(exitY - startY)); // Fallback to Manhattan distance
+    
     // Calculate moves with sophisticated algorithm
-    const manhattanDistance = Math.abs(exitX - startX) + Math.abs(exitY - startY);
-    const { optimal, max } = calculateMovesForLevel(levelId, gridSize, obstacleCount, manhattanDistance);
+    const { optimal, max } = calculateMovesForLevel(levelId, gridSize, obstacleCount, actualOptimalMoves);
     
     levels.push({
       level_id: levelId,
@@ -254,15 +311,15 @@ function generateAllLevels(): Level[] {
 const DEFAULT_LEVELS: Level[] = generateAllLevels();
 
 export async function initializeLevels(): Promise<void> {
-  console.log('Initializing levels with new difficulty...');
+  console.log('Initializing levels with pathfinding validation...');
   try {
     const existingLevels = await AsyncStorage.getItem(LEVELS_KEY);
     if (!existingLevels) {
       await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
       console.log('Default levels initialized - Total:', DEFAULT_LEVELS.length);
     } else {
-      // Force update to apply new difficulty calculations
-      console.log('Updating levels with new difficulty parameters');
+      // Force update to apply new pathfinding validation
+      console.log('Updating levels with pathfinding validation');
       await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
     }
   } catch (error) {
