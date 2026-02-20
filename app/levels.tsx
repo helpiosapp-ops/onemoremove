@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/styles/commonStyles';
 import { getLevels, getProgress, Level, Progress } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
@@ -45,55 +46,106 @@ export default function LevelsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: 'Levels', headerBackTitle: 'Back' }} />
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {levels.map((level) => {
-          const progress = progressMap.get(level.level_id);
-          const isCompleted = progress?.completed || false;
-          const bestMoves = progress?.best_moves;
-          
-          return (
-            <TouchableOpacity
-              key={level.level_id}
-              style={[
-                styles.levelCard,
-                !level.unlocked && styles.levelCardLocked,
-                isCompleted && styles.levelCardCompleted,
-              ]}
-              onPress={() => handleLevelPress(level)}
-              disabled={!level.unlocked}
-            >
-              <View style={styles.levelHeader}>
-                <Text style={[styles.levelNumber, !level.unlocked && styles.textLocked]}>
-                  Level {level.level_id}
-                </Text>
-                {isCompleted && (
-                  <View style={styles.completedBadge}>
-                    <Text style={styles.completedText}>✓</Text>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[colors.background, colors.backgroundSecondary]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <Stack.Screen 
+            options={{ 
+              headerShown: true, 
+              title: 'Levels', 
+              headerBackTitle: 'Back',
+              headerStyle: {
+                backgroundColor: colors.background,
+              },
+              headerTintColor: colors.text,
+              headerTitleStyle: {
+                fontWeight: '700',
+                fontSize: 20,
+              },
+            }} 
+          />
+          <ScrollView 
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {levels.map((level, index) => {
+              const progress = progressMap.get(level.level_id);
+              const isCompleted = progress?.completed || false;
+              const bestMoves = progress?.best_moves;
+              const isPerfect = bestMoves === level.optimal_moves;
+              
+              return (
+                <TouchableOpacity
+                  key={level.level_id}
+                  style={styles.levelCardWrapper}
+                  onPress={() => handleLevelPress(level)}
+                  disabled={!level.unlocked}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.levelCard,
+                      !level.unlocked && styles.levelCardLocked,
+                    ]}
+                  >
+                    {isCompleted && (
+                      <LinearGradient
+                        colors={isPerfect ? [colors.secondary, colors.secondaryLight] : [colors.success, colors.successLight]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={styles.completedBorder}
+                      />
+                    )}
+                    
+                    <View style={styles.levelHeader}>
+                      <View style={styles.levelNumberContainer}>
+                        <Text style={[styles.levelNumber, !level.unlocked && styles.textLocked]}>
+                          {level.level_id}
+                        </Text>
+                      </View>
+                      
+                      {isCompleted && (
+                        <View style={styles.completedBadgeContainer}>
+                          <LinearGradient
+                            colors={isPerfect ? [colors.secondary, colors.secondaryLight] : [colors.success, colors.successLight]}
+                            style={styles.completedBadge}
+                          >
+                            <Text style={styles.completedText}>{isPerfect ? '★' : '✓'}</Text>
+                          </LinearGradient>
+                        </View>
+                      )}
+                      
+                      {!level.unlocked && (
+                        <View style={styles.lockedBadge}>
+                          <Text style={styles.lockedIcon}>🔒</Text>
+                        </View>
+                      )}
+                    </View>
+                    
+                    <View style={styles.levelInfo}>
+                      <Text style={[styles.gridSize, !level.unlocked && styles.textLocked]}>
+                        {level.grid_size}×{level.grid_size} Grid
+                      </Text>
+                      {bestMoves !== null && bestMoves !== undefined && (
+                        <View style={styles.bestMovesContainer}>
+                          <Text style={styles.bestMovesLabel}>Best:</Text>
+                          <Text style={[styles.bestMoves, isPerfect && styles.perfectMoves]}>
+                            {bestMoves}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
-                )}
-              </View>
-              
-              <View style={styles.levelInfo}>
-                <Text style={[styles.gridSize, !level.unlocked && styles.textLocked]}>
-                  {level.grid_size}×{level.grid_size} Grid
-                </Text>
-                {bestMoves !== null && bestMoves !== undefined && (
-                  <Text style={styles.bestMoves}>
-                    Best: {bestMoves} moves
-                  </Text>
-                )}
-              </View>
-              
-              {!level.unlocked && (
-                <Text style={styles.lockedText}>🔒 Locked</Text>
-              )}
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
-    </SafeAreaView>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
   );
 }
 
@@ -102,50 +154,93 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
+  },
   scrollContent: {
     padding: 20,
-    gap: 12,
+    gap: 16,
+    paddingBottom: 40,
+  },
+  levelCardWrapper: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 5,
   },
   levelCard: {
     backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    borderRadius: 20,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    position: 'relative',
+    overflow: 'hidden',
   },
   levelCardLocked: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
-  levelCardCompleted: {
-    borderWidth: 2,
-    borderColor: colors.highlight,
+  completedBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
   },
   levelHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 16,
+  },
+  levelNumberContainer: {
+    backgroundColor: colors.backgroundSecondary,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.primary,
   },
   levelNumber: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
     color: colors.text,
   },
+  completedBadgeContainer: {
+    shadowColor: colors.success,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 4,
+  },
   completedBadge: {
-    backgroundColor: colors.highlight,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
   completedText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    color: colors.text,
+    fontSize: 20,
     fontWeight: '700',
+  },
+  lockedBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.backgroundSecondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  lockedIcon: {
+    fontSize: 18,
   },
   levelInfo: {
     flexDirection: 'row',
@@ -155,18 +250,31 @@ const styles = StyleSheet.create({
   gridSize: {
     fontSize: 16,
     color: colors.textSecondary,
-  },
-  bestMoves: {
-    fontSize: 14,
-    color: colors.primary,
     fontWeight: '600',
   },
-  lockedText: {
+  bestMovesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.backgroundSecondary,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  bestMovesLabel: {
     fontSize: 14,
     color: colors.textSecondary,
-    marginTop: 8,
+    fontWeight: '500',
+  },
+  bestMoves: {
+    fontSize: 16,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  perfectMoves: {
+    color: colors.secondary,
   },
   textLocked: {
-    color: colors.textSecondary,
+    color: colors.textTertiary,
   },
 });

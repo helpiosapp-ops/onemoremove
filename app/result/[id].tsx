@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/styles/commonStyles';
 import { getLevel, getProgress, Level } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
@@ -59,12 +60,19 @@ export default function ResultScreen() {
 
   if (!level) {
     return (
-      <SafeAreaView style={styles.container}>
-        <Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.centered}>
-          <Text style={styles.loadingText}>Loading...</Text>
-        </View>
-      </SafeAreaView>
+      <View style={styles.container}>
+        <LinearGradient
+          colors={[colors.background, colors.backgroundSecondary]}
+          style={styles.gradient}
+        >
+          <SafeAreaView style={styles.safeArea}>
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={styles.centered}>
+              <Text style={styles.loadingText}>Loading...</Text>
+            </View>
+          </SafeAreaView>
+        </LinearGradient>
+      </View>
     );
   }
 
@@ -91,63 +99,123 @@ export default function ResultScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Stack.Screen options={{ headerShown: false }} />
-      
-      <View style={styles.content}>
-        <View style={styles.resultCard}>
-          <Text style={[styles.resultTitle, !isWin && styles.loseTitle]}>{resultTitle}</Text>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[colors.background, colors.backgroundSecondary]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <Stack.Screen options={{ headerShown: false }} />
           
-          <View style={styles.statsContainer}>
-            <View style={styles.statItem}>
-              <Text style={styles.statLabel}>Your Moves</Text>
-              <Text style={[styles.statValue, !isWin && styles.loseValue]}>{moveCount}</Text>
+          <View style={styles.content}>
+            <View style={styles.resultCardWrapper}>
+              <View style={styles.resultCard}>
+                {isWin && (
+                  <LinearGradient
+                    colors={isPerfect ? [colors.secondary, colors.secondaryLight] : [colors.success, colors.successLight]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.resultBorder}
+                  />
+                )}
+                
+                <Text style={[styles.resultTitle, !isWin && styles.loseTitleText]}>{resultTitle}</Text>
+                
+                <View style={styles.statsContainer}>
+                  <View style={styles.statItem}>
+                    <Text style={styles.statLabel}>Your Moves</Text>
+                    <LinearGradient
+                      colors={isWin ? [colors.primary, colors.primaryDark] : [colors.error, '#DC2626']}
+                      style={styles.statValueContainer}
+                    >
+                      <Text style={styles.statValue}>{moveCount}</Text>
+                    </LinearGradient>
+                  </View>
+                  
+                  <View style={styles.statDivider} />
+                  
+                  <View style={styles.statItem}>
+                    <Text style={styles.statLabel}>{isWin ? 'Optimal' : 'Max Allowed'}</Text>
+                    <View style={styles.statValueContainerSecondary}>
+                      <Text style={styles.statValueSecondary}>{isWin ? level.optimal_moves : level.max_moves}</Text>
+                    </View>
+                  </View>
+                </View>
+                
+                <Text style={styles.resultMessage}>{resultMessage}</Text>
+                
+                {!isWin && movesAwayText !== '' && (
+                  <View style={styles.movesAwayContainer}>
+                    <Text style={styles.movesAwayText}>{movesAwayText}</Text>
+                  </View>
+                )}
+                
+                {isWin && isNewBest && (
+                  <LinearGradient
+                    colors={[colors.secondary, colors.secondaryLight]}
+                    style={styles.newBestBadge}
+                  >
+                    <Text style={styles.newBestText}>🏆 New Best!</Text>
+                  </LinearGradient>
+                )}
+              </View>
             </View>
-            
-            <View style={styles.statDivider} />
-            
-            <View style={styles.statItem}>
-              <Text style={styles.statLabel}>{isWin ? 'Optimal' : 'Max Allowed'}</Text>
-              <Text style={styles.statValue}>{isWin ? level.optimal_moves : level.max_moves}</Text>
+
+            <View style={styles.buttonContainer}>
+              {isWin && (
+                <TouchableOpacity 
+                  style={styles.buttonWrapper}
+                  onPress={handleNextLevel}
+                  activeOpacity={0.8}
+                >
+                  <LinearGradient
+                    colors={[colors.primary, colors.primaryDark]}
+                    style={styles.button}
+                  >
+                    <Text style={styles.buttonText}>Next Level</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              )}
+              
+              <TouchableOpacity 
+                style={styles.buttonWrapper}
+                onPress={handleTryAgain}
+                activeOpacity={0.8}
+              >
+                <View style={styles.secondaryButton}>
+                  <Text style={styles.secondaryButtonText}>Try Again</Text>
+                </View>
+              </TouchableOpacity>
+              
+              {!isWin && (
+                <TouchableOpacity 
+                  style={styles.buttonWrapper}
+                  onPress={handleGoHome}
+                  activeOpacity={0.8}
+                >
+                  <LinearGradient
+                    colors={[colors.secondary, colors.secondaryLight]}
+                    style={styles.button}
+                  >
+                    <Text style={styles.buttonText}>Home</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              )}
+              
+              <TouchableOpacity 
+                style={styles.tertiaryButtonWrapper}
+                onPress={handleBackToLevels}
+                activeOpacity={0.8}
+              >
+                <View style={styles.tertiaryButton}>
+                  <Text style={styles.tertiaryButtonText}>Back to Levels</Text>
+                </View>
+              </TouchableOpacity>
             </View>
           </View>
-          
-          <Text style={styles.resultMessage}>{resultMessage}</Text>
-          
-          {!isWin && movesAwayText !== '' && (
-            <Text style={styles.movesAwayText}>{movesAwayText}</Text>
-          )}
-          
-          {isWin && isNewBest && (
-            <View style={styles.newBestBadge}>
-              <Text style={styles.newBestText}>🏆 New Best!</Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.buttonContainer}>
-          {isWin && (
-            <TouchableOpacity style={styles.button} onPress={handleNextLevel}>
-              <Text style={styles.buttonText}>Next Level</Text>
-            </TouchableOpacity>
-          )}
-          
-          <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={handleTryAgain}>
-            <Text style={[styles.buttonText, styles.secondaryButtonText]}>Try Again</Text>
-          </TouchableOpacity>
-          
-          {!isWin && (
-            <TouchableOpacity style={[styles.button, styles.homeButton]} onPress={handleGoHome}>
-              <Text style={[styles.buttonText, styles.homeButtonText]}>Home</Text>
-            </TouchableOpacity>
-          )}
-          
-          <TouchableOpacity style={[styles.button, styles.tertiaryButton]} onPress={handleBackToLevels}>
-            <Text style={[styles.buttonText, styles.tertiaryButtonText]}>Back to Levels</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
   );
 }
 
@@ -155,6 +223,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
   },
   content: {
     flex: 1,
@@ -171,123 +245,176 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.textSecondary,
   },
+  resultCardWrapper: {
+    width: '100%',
+    marginBottom: 40,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.4,
+    shadowRadius: 24,
+    elevation: 12,
+  },
   resultCard: {
     backgroundColor: colors.card,
     borderRadius: 24,
     padding: 32,
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 16,
-    elevation: 8,
-    marginBottom: 40,
+    borderWidth: 1,
+    borderColor: colors.border,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  resultBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 6,
   },
   resultTitle: {
-    fontSize: 36,
-    fontWeight: '800',
+    fontSize: 40,
+    fontWeight: '900',
     color: colors.text,
     marginBottom: 24,
+    letterSpacing: 1,
   },
-  loseTitle: {
-    color: '#FF3B30',
+  loseTitleText: {
+    color: colors.error,
   },
   statsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
+    width: '100%',
   },
   statItem: {
     alignItems: 'center',
     flex: 1,
   },
   statLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: colors.textSecondary,
-    marginBottom: 8,
+    marginBottom: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  statValueContainer: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 16,
+    minWidth: 80,
+    alignItems: 'center',
   },
   statValue: {
     fontSize: 48,
-    fontWeight: '700',
-    color: colors.primary,
+    fontWeight: '900',
+    color: colors.text,
   },
-  loseValue: {
-    color: '#FF3B30',
+  statValueContainerSecondary: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 16,
+    minWidth: 80,
+    alignItems: 'center',
+    backgroundColor: colors.backgroundSecondary,
+  },
+  statValueSecondary: {
+    fontSize: 48,
+    fontWeight: '900',
+    color: colors.textSecondary,
   },
   statDivider: {
-    width: 1,
-    height: 60,
-    backgroundColor: colors.grid,
-    marginHorizontal: 20,
+    width: 2,
+    height: 80,
+    backgroundColor: colors.border,
+    marginHorizontal: 16,
   },
   resultMessage: {
     fontSize: 18,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 8,
+    fontWeight: '500',
+  },
+  movesAwayContainer: {
+    backgroundColor: colors.backgroundSecondary,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 16,
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: colors.error,
   },
   movesAwayText: {
     fontSize: 16,
-    color: '#FF3B30',
+    color: colors.error,
     textAlign: 'center',
-    marginTop: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   newBestBadge: {
-    backgroundColor: colors.highlight,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
     borderRadius: 20,
     marginTop: 16,
   },
   newBestText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 16,
     fontWeight: '700',
+    letterSpacing: 0.5,
   },
   buttonContainer: {
     width: '100%',
     gap: 12,
   },
+  buttonWrapper: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
   button: {
-    backgroundColor: colors.primary,
     paddingVertical: 18,
     borderRadius: 16,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   secondaryButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: colors.card,
+    paddingVertical: 18,
+    borderRadius: 16,
+    alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.primary,
-    shadowOpacity: 0,
-    elevation: 0,
   },
   secondaryButtonText: {
     color: colors.primary,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
-  homeButton: {
-    backgroundColor: colors.accent,
-  },
-  homeButtonText: {
-    color: '#FFFFFF',
-  },
-  tertiaryButton: {
-    backgroundColor: 'transparent',
+  tertiaryButtonWrapper: {
     shadowOpacity: 0,
     elevation: 0,
   },
+  tertiaryButton: {
+    backgroundColor: 'transparent',
+    paddingVertical: 18,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
   tertiaryButtonText: {
     color: colors.textSecondary,
+    fontSize: 18,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });

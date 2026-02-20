@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/styles/commonStyles';
 import { getLevel, saveProgress, unlockLevel, Level } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
@@ -74,14 +75,12 @@ export default function GameScreen() {
     const newMoveCount = moveCount + 1;
     setMoveCount(newMoveCount);
 
-    // Check win condition
     if (newX === level.exit_x && newY === level.exit_y) {
       console.log('Level completed! Moves:', newMoveCount);
       handleWin(newMoveCount);
       return;
     }
 
-    // Check lose condition (exceeded max moves)
     if (newMoveCount >= level.max_moves) {
       console.log('Level failed! Exceeded max moves:', level.max_moves);
       handleLose(newMoveCount);
@@ -116,12 +115,27 @@ export default function GameScreen() {
 
   if (!level) {
     return (
-      <SafeAreaView style={styles.container}>
-        <Stack.Screen options={{ headerShown: true, title: 'Loading...', headerBackTitle: 'Back' }} />
-        <View style={styles.centered}>
-          <Text style={styles.loadingText}>Loading level...</Text>
-        </View>
-      </SafeAreaView>
+      <View style={styles.container}>
+        <LinearGradient
+          colors={[colors.background, colors.backgroundSecondary]}
+          style={styles.gradient}
+        >
+          <SafeAreaView style={styles.safeArea}>
+            <Stack.Screen 
+              options={{ 
+                headerShown: true, 
+                title: 'Loading...', 
+                headerBackTitle: 'Back',
+                headerStyle: { backgroundColor: colors.background },
+                headerTintColor: colors.text,
+              }} 
+            />
+            <View style={styles.centered}>
+              <Text style={styles.loadingText}>Loading level...</Text>
+            </View>
+          </SafeAreaView>
+        </LinearGradient>
+      </View>
     );
   }
 
@@ -130,79 +144,170 @@ export default function GameScreen() {
   const isLowOnMoves = movesRemaining <= 3;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Stack.Screen options={{ headerShown: true, title: `Level ${levelId}`, headerBackTitle: 'Back' }} />
-      
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.moveCounter}>Moves: {moveCount}</Text>
-            <Text style={[styles.movesRemaining, isLowOnMoves && styles.movesRemainingWarning]}>
-              {movesRemaining} left
-            </Text>
-          </View>
-          <View style={styles.optimalContainer}>
-            <Text style={styles.optimal}>Optimal: {level.optimal_moves}</Text>
-            <Text style={styles.maxMoves}>Max: {level.max_moves}</Text>
-          </View>
-        </View>
-
-        <View style={[styles.gridContainer, { width: MAX_GRID_SIZE, height: MAX_GRID_SIZE }]}>
-          {Array.from({ length: level.grid_size }).map((_, row) => (
-            <View key={row} style={styles.gridRow}>
-              {Array.from({ length: level.grid_size }).map((_, col) => {
-                const isPlayer = playerX === col && playerY === row;
-                const isExit = level.exit_x === col && level.exit_y === row;
-                const isObstacle = obstacles.some(obs => obs.x === col && obs.y === row);
-
-                return (
-                  <View
-                    key={`${row}-${col}`}
-                    style={[
-                      styles.cell,
-                      { width: cellSize, height: cellSize },
-                      isPlayer && styles.playerCell,
-                      isExit && styles.exitCell,
-                      isObstacle && styles.obstacleCell,
-                    ]}
-                  />
-                );
-              })}
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[colors.background, colors.backgroundSecondary]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <Stack.Screen 
+            options={{ 
+              headerShown: true, 
+              title: `Level ${levelId}`, 
+              headerBackTitle: 'Back',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.text,
+              headerTitleStyle: {
+                fontWeight: '700',
+                fontSize: 20,
+              },
+            }} 
+          />
+          
+          <View style={styles.content}>
+            <View style={styles.header}>
+              <View style={styles.statsCard}>
+                <Text style={styles.statsLabel}>Moves</Text>
+                <Text style={styles.statsValue}>{moveCount}</Text>
+                <Text style={[styles.movesRemaining, isLowOnMoves && styles.movesRemainingWarning]}>
+                  {movesRemaining} left
+                </Text>
+              </View>
+              
+              <View style={styles.statsCard}>
+                <Text style={styles.statsLabel}>Optimal</Text>
+                <Text style={styles.statsValueSmall}>{level.optimal_moves}</Text>
+              </View>
+              
+              <View style={styles.statsCard}>
+                <Text style={styles.statsLabel}>Max</Text>
+                <Text style={styles.statsValueSmall}>{level.max_moves}</Text>
+              </View>
             </View>
-          ))}
-        </View>
 
-        <View style={styles.controls}>
-          <View style={styles.controlRow}>
-            <View style={styles.controlSpacer} />
-            <TouchableOpacity style={styles.controlButton} onPress={() => handleMove(0, -1)}>
-              <Text style={styles.controlText}>↑</Text>
-            </TouchableOpacity>
-            <View style={styles.controlSpacer} />
+            <View style={styles.gridWrapper}>
+              <View style={[styles.gridContainer, { width: MAX_GRID_SIZE, height: MAX_GRID_SIZE }]}>
+                {Array.from({ length: level.grid_size }).map((_, row) => (
+                  <View key={row} style={styles.gridRow}>
+                    {Array.from({ length: level.grid_size }).map((_, col) => {
+                      const isPlayer = playerX === col && playerY === row;
+                      const isExit = level.exit_x === col && level.exit_y === row;
+                      const isObstacle = obstacles.some(obs => obs.x === col && obs.y === row);
+
+                      return (
+                        <View
+                          key={`${row}-${col}`}
+                          style={[
+                            styles.cell,
+                            { width: cellSize, height: cellSize },
+                          ]}
+                        >
+                          {isPlayer && (
+                            <LinearGradient
+                              colors={[colors.primary, colors.primaryDark]}
+                              style={styles.cellContent}
+                            />
+                          )}
+                          {isExit && !isPlayer && (
+                            <LinearGradient
+                              colors={[colors.success, colors.successLight]}
+                              style={styles.cellContent}
+                            />
+                          )}
+                          {isObstacle && (
+                            <LinearGradient
+                              colors={[colors.accent, colors.accentLight]}
+                              style={styles.cellContent}
+                            />
+                          )}
+                        </View>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.controls}>
+              <View style={styles.controlRow}>
+                <View style={styles.controlSpacer} />
+                <TouchableOpacity 
+                  style={styles.controlButtonWrapper} 
+                  onPress={() => handleMove(0, -1)}
+                  activeOpacity={0.7}
+                >
+                  <LinearGradient
+                    colors={[colors.card, colors.cardElevated]}
+                    style={styles.controlButton}
+                  >
+                    <Text style={styles.controlText}>↑</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+                <View style={styles.controlSpacer} />
+              </View>
+              
+              <View style={styles.controlRow}>
+                <TouchableOpacity 
+                  style={styles.controlButtonWrapper} 
+                  onPress={() => handleMove(-1, 0)}
+                  activeOpacity={0.7}
+                >
+                  <LinearGradient
+                    colors={[colors.card, colors.cardElevated]}
+                    style={styles.controlButton}
+                  >
+                    <Text style={styles.controlText}>←</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={styles.restartButtonWrapper} 
+                  onPress={handleRestart}
+                  activeOpacity={0.7}
+                >
+                  <LinearGradient
+                    colors={[colors.secondary, colors.secondaryLight]}
+                    style={styles.restartButton}
+                  >
+                    <Text style={styles.restartText}>↻</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={styles.controlButtonWrapper} 
+                  onPress={() => handleMove(1, 0)}
+                  activeOpacity={0.7}
+                >
+                  <LinearGradient
+                    colors={[colors.card, colors.cardElevated]}
+                    style={styles.controlButton}
+                  >
+                    <Text style={styles.controlText}>→</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+              
+              <View style={styles.controlRow}>
+                <View style={styles.controlSpacer} />
+                <TouchableOpacity 
+                  style={styles.controlButtonWrapper} 
+                  onPress={() => handleMove(0, 1)}
+                  activeOpacity={0.7}
+                >
+                  <LinearGradient
+                    colors={[colors.card, colors.cardElevated]}
+                    style={styles.controlButton}
+                  >
+                    <Text style={styles.controlText}>↓</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+                <View style={styles.controlSpacer} />
+              </View>
+            </View>
           </View>
-          
-          <View style={styles.controlRow}>
-            <TouchableOpacity style={styles.controlButton} onPress={() => handleMove(-1, 0)}>
-              <Text style={styles.controlText}>←</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.restartButton} onPress={handleRestart}>
-              <Text style={styles.restartText}>↻</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.controlButton} onPress={() => handleMove(1, 0)}>
-              <Text style={styles.controlText}>→</Text>
-            </TouchableOpacity>
-          </View>
-          
-          <View style={styles.controlRow}>
-            <View style={styles.controlSpacer} />
-            <TouchableOpacity style={styles.controlButton} onPress={() => handleMove(0, 1)}>
-              <Text style={styles.controlText}>↓</Text>
-            </TouchableOpacity>
-            <View style={styles.controlSpacer} />
-          </View>
-        </View>
-      </View>
-    </SafeAreaView>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
   );
 }
 
@@ -210,6 +315,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
   },
   content: {
     flex: 1,
@@ -229,43 +340,58 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: MAX_GRID_SIZE,
-    marginBottom: 20,
+    marginBottom: 24,
+    gap: 12,
   },
-  moveCounter: {
-    fontSize: 20,
-    fontWeight: '700',
+  statsCard: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  statsLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  statsValue: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  statsValueSmall: {
+    fontSize: 24,
+    fontWeight: '800',
     color: colors.text,
   },
   movesRemaining: {
-    fontSize: 14,
+    fontSize: 12,
     color: colors.textSecondary,
-    marginTop: 2,
+    marginTop: 4,
   },
   movesRemainingWarning: {
-    color: '#FF3B30',
-    fontWeight: '600',
+    color: colors.error,
+    fontWeight: '700',
   },
-  optimalContainer: {
-    alignItems: 'flex-end',
-  },
-  optimal: {
-    fontSize: 16,
-    color: colors.textSecondary,
-  },
-  maxMoves: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginTop: 2,
+  gridWrapper: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
   },
   gridContainer: {
     backgroundColor: colors.gridBackground,
-    borderRadius: 16,
-    padding: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 5,
+    borderRadius: 20,
+    padding: 8,
+    borderWidth: 2,
+    borderColor: colors.border,
   },
   gridRow: {
     flexDirection: 'row',
@@ -273,18 +399,15 @@ const styles = StyleSheet.create({
   cell: {
     backgroundColor: colors.grid,
     margin: 2,
-    borderRadius: 4,
+    borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
-  playerCell: {
-    backgroundColor: colors.player,
-  },
-  exitCell: {
-    backgroundColor: colors.highlight,
-  },
-  obstacleCell: {
-    backgroundColor: colors.obstacle,
+  cellContent: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 6,
   },
   controls: {
     marginTop: 40,
@@ -294,39 +417,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  controlButtonWrapper: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
   controlButton: {
     width: 70,
     height: 70,
-    backgroundColor: colors.card,
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   controlText: {
     fontSize: 32,
     color: colors.primary,
+    fontWeight: '700',
+  },
+  restartButtonWrapper: {
+    shadowColor: colors.secondary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 6,
   },
   restartButton: {
     width: 70,
     height: 70,
-    backgroundColor: colors.accent,
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
   },
   restartText: {
     fontSize: 32,
-    color: '#FFFFFF',
+    color: colors.text,
+    fontWeight: '700',
   },
   controlSpacer: {
     width: 70,

@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors, commonStyles } from '@/styles/commonStyles';
 import { initializeLevels, getFirstUncompletedLevel } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
@@ -30,22 +31,62 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>ONE MORE</Text>
-        <Text style={styles.title}>MOVE</Text>
-        
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.button} onPress={handleStart}>
-            <Text style={styles.buttonText}>Start</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={handleLevels}>
-            <Text style={[styles.buttonText, styles.secondaryButtonText]}>Levels</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[colors.background, colors.backgroundSecondary, colors.background]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.content}>
+            <View style={styles.titleContainer}>
+              <Text style={styles.titleLine}>ONE MORE</Text>
+              <LinearGradient
+                colors={[colors.primary, colors.accent]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.titleGradientWrapper}
+              >
+                <Text style={styles.titleLineGradient}>MOVE</Text>
+              </LinearGradient>
+              <Text style={styles.subtitle}>A Premium Puzzle Experience</Text>
+            </View>
+            
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity 
+                style={styles.buttonWrapper}
+                onPress={handleStart}
+                activeOpacity={0.8}
+              >
+                <LinearGradient
+                  colors={[colors.primary, colors.primaryDark]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.button}
+                >
+                  <Text style={styles.buttonText}>Start Game</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={[styles.buttonWrapper, styles.secondaryButtonWrapper]} 
+                onPress={handleLevels}
+                activeOpacity={0.8}
+              >
+                <View style={styles.secondaryButton}>
+                  <Text style={styles.secondaryButtonText}>View Levels</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.decorativeElements}>
+              <View style={[styles.decorativeCircle, styles.decorativeCircle1]} />
+              <View style={[styles.decorativeCircle, styles.decorativeCircle2]} />
+              <View style={[styles.decorativeCircle, styles.decorativeCircle3]} />
+            </View>
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
   );
 }
 
@@ -54,48 +95,122 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
+  },
   content: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 40,
   },
-  title: {
-    fontSize: 48,
-    fontWeight: '800',
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 80,
+  },
+  titleLine: {
+    fontSize: 52,
+    fontWeight: '900',
     color: colors.text,
-    letterSpacing: -1,
+    letterSpacing: 2,
+    textAlign: 'center',
+    textShadowColor: colors.primary,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
+  },
+  titleGradientWrapper: {
+    borderRadius: 8,
+    paddingHorizontal: 8,
+  },
+  titleLineGradient: {
+    fontSize: 52,
+    fontWeight: '900',
+    color: colors.text,
+    letterSpacing: 2,
     textAlign: 'center',
   },
+  subtitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: colors.textSecondary,
+    letterSpacing: 1,
+    marginTop: 16,
+    textTransform: 'uppercase',
+  },
   buttonContainer: {
-    marginTop: 80,
     width: '100%',
     gap: 16,
   },
+  buttonWrapper: {
+    width: '100%',
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 8,
+  },
   button: {
-    backgroundColor: colors.primary,
-    paddingVertical: 18,
+    paddingVertical: 20,
     borderRadius: 16,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  secondaryButtonWrapper: {
+    shadowColor: colors.accent,
+    shadowOpacity: 0.2,
   },
   secondaryButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: colors.card,
+    paddingVertical: 20,
+    borderRadius: 16,
+    alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.primary,
-    shadowOpacity: 0,
-    elevation: 0,
   },
   secondaryButtonText: {
     color: colors.primary,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  decorativeElements: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    zIndex: -1,
+  },
+  decorativeCircle: {
+    position: 'absolute',
+    borderRadius: 9999,
+    opacity: 0.1,
+  },
+  decorativeCircle1: {
+    width: 300,
+    height: 300,
+    backgroundColor: colors.primary,
+    top: -100,
+    right: -100,
+  },
+  decorativeCircle2: {
+    width: 200,
+    height: 200,
+    backgroundColor: colors.accent,
+    bottom: 100,
+    left: -50,
+  },
+  decorativeCircle3: {
+    width: 150,
+    height: 150,
+    backgroundColor: colors.secondary,
+    top: '40%',
+    right: -75,
   },
 });
