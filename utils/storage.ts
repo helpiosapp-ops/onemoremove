@@ -11,9 +11,9 @@ export interface Level {
   start_y: number;
   exit_x: number;
   exit_y: number;
-  obstacles: string; // JSON string
+  obstacles: string;
   optimal_moves: number;
-  max_moves: number; // New: maximum moves before losing
+  max_moves: number;
   unlocked: boolean;
 }
 
@@ -45,12 +45,11 @@ function findShortestPath(
     if (visited.has(key)) continue;
     visited.add(key);
     
-    // Try all 4 directions
     const directions = [
-      { dx: 0, dy: -1 }, // up
-      { dx: 0, dy: 1 },  // down
-      { dx: -1, dy: 0 }, // left
-      { dx: 1, dy: 0 },  // right
+      { dx: 0, dy: -1 },
+      { dx: 0, dy: 1 },
+      { dx: -1, dy: 0 },
+      { dx: 1, dy: 0 },
     ];
     
     for (const dir of directions) {
@@ -58,20 +57,15 @@ function findShortestPath(
       const newY = current.y + dir.dy;
       const newKey = `${newX},${newY}`;
       
-      // Check bounds
       if (newX < 0 || newX >= gridSize || newY < 0 || newY >= gridSize) continue;
-      
-      // Check obstacles
       if (obstacleSet.has(newKey)) continue;
-      
-      // Check if already visited
       if (visited.has(newKey)) continue;
       
       queue.push({ x: newX, y: newY, distance: current.distance + 1 });
     }
   }
   
-  return null; // No path found
+  return null;
 }
 
 // Helper to generate random obstacles with pathfinding validation
@@ -95,7 +89,6 @@ function generateObstacles(
       const x = Math.floor(Math.random() * gridSize);
       const y = Math.floor(Math.random() * gridSize);
       
-      // Ensure obstacles don't block start or exit, or overlap
       if (
         !(x === start.x && y === start.y) &&
         !(x === exit.x && y === exit.y) &&
@@ -105,7 +98,6 @@ function generateObstacles(
       }
     }
     
-    // Verify this configuration is solvable
     const pathLength = findShortestPath(gridSize, start, exit, obstacles);
     if (pathLength !== null) {
       console.log(`Generated solvable level with ${obstacles.length} obstacles, optimal path: ${pathLength} moves`);
@@ -115,72 +107,76 @@ function generateObstacles(
     console.log(`Attempt ${attempts}: Generated unsolvable level, retrying...`);
   }
   
-  // Fallback: return empty obstacles if we can't generate a valid configuration
   console.warn('Could not generate valid obstacles after max attempts, using empty obstacles');
   return [];
 }
 
-// MUCH HARDER DIFFICULTY - Tighter move limits and more obstacles
+// EXTREMELY HARD DIFFICULTY - Near-perfect play required
 function calculateMovesForLevel(
   levelId: number,
   gridSize: number,
   obstacleCount: number,
   actualOptimalMoves: number
 ): { optimal: number; max: number } {
-  // Use the actual optimal path length from BFS
   const optimal = actualOptimalMoves;
   
-  // Calculate max moves with MUCH tighter difficulty curves
   let maxMovesMultiplier: number;
   let maxMovesBonus: number;
   
-  // Tutorial levels (1-5): Still forgiving but tighter
-  if (levelId <= 5) {
-    maxMovesMultiplier = 1.35; // Was 1.5
-    maxMovesBonus = 2; // Was 3
+  // Tutorial levels (1-3): Gentle introduction
+  if (levelId <= 3) {
+    maxMovesMultiplier = 1.4;
+    maxMovesBonus = 3;
   }
-  // Early game (6-15): Getting challenging quickly
-  else if (levelId <= 15) {
-    maxMovesMultiplier = 1.25; // Was 1.4
-    maxMovesBonus = 1; // Was 2
+  // Early tutorial (4-5): Still learning
+  else if (levelId <= 5) {
+    maxMovesMultiplier = 1.3;
+    maxMovesBonus = 2;
   }
-  // Early-mid game (16-30): Tight
-  else if (levelId <= 30) {
-    maxMovesMultiplier = 1.2; // Was 1.35
-    maxMovesBonus = 1; // Was 2
+  // Early game (6-10): Getting serious
+  else if (levelId <= 10) {
+    maxMovesMultiplier = 1.25;
+    maxMovesBonus = 2;
   }
-  // Mid game (31-50): Very tight
+  // Early-mid game (11-20): Challenging
+  else if (levelId <= 20) {
+    maxMovesMultiplier = 1.2;
+    maxMovesBonus = 1;
+  }
+  // Mid game (21-35): Very tight
+  else if (levelId <= 35) {
+    maxMovesMultiplier = 1.15;
+    maxMovesBonus = 1;
+  }
+  // Late-mid game (36-50): Expert level
   else if (levelId <= 50) {
-    maxMovesMultiplier = 1.15; // Was 1.3
-    maxMovesBonus = 0; // Was 1
+    maxMovesMultiplier = 1.12;
+    maxMovesBonus = 0;
   }
-  // Late-mid game (51-70): Expert level
+  // Late game (51-70): Master level
   else if (levelId <= 70) {
-    maxMovesMultiplier = 1.12; // Was 1.25
-    maxMovesBonus = 0; // Was 1
+    maxMovesMultiplier = 1.1;
+    maxMovesBonus = 0;
   }
-  // Late game (71-90): Master level
+  // Very late game (71-90): Near perfect
   else if (levelId <= 90) {
-    maxMovesMultiplier = 1.1; // Was 1.2
-    maxMovesBonus = 0; // Was 0
+    maxMovesMultiplier = 1.08;
+    maxMovesBonus = 0;
   }
-  // End game (91-105): Near perfect play required
+  // End game (91-105): Perfect play required
   else {
-    maxMovesMultiplier = 1.08; // Was 1.15
-    maxMovesBonus = 0; // Was 0
+    maxMovesMultiplier = 1.05;
+    maxMovesBonus = 0;
   }
   
-  // Add variance based on level ID to avoid predictability
-  const variance = (levelId % 3) - 1; // -1, 0, or 1
-  
-  // Calculate final max moves
+  const variance = (levelId % 3) - 1;
   const maxBase = Math.floor(optimal * maxMovesMultiplier) + maxMovesBonus + variance;
-  const max = Math.max(maxBase, optimal + 1); // Minimum buffer reduced from 2 to 1
+  const max = Math.max(maxBase, optimal + 1);
   
   return { optimal, max };
 }
 
-// Generate all 105 levels (5 initial + 100 new)
+// Generate all 105 levels
 function generateAllLevels(): Level[] {
   const levels: Level[] = [];
 
@@ -194,7 +190,7 @@ function generateAllLevels(): Level[] {
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }]),
     optimal_moves: 8,
-    max_moves: 12, // Was 15
+    max_moves: 14,
     unlocked: true,
   });
 
@@ -207,7 +203,7 @@ function generateAllLevels(): Level[] {
     exit_y: 4,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }]),
     optimal_moves: 10,
-    max_moves: 14, // Was 17
+    max_moves: 16,
     unlocked: false,
   });
 
@@ -220,7 +216,7 @@ function generateAllLevels(): Level[] {
     exit_y: 2,
     obstacles: JSON.stringify([{ x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 2, y: 4 }]),
     optimal_moves: 10,
-    max_moves: 14, // Was 17
+    max_moves: 16,
     unlocked: false,
   });
 
@@ -233,7 +229,7 @@ function generateAllLevels(): Level[] {
     exit_y: 5,
     obstacles: JSON.stringify([{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 4 }]),
     optimal_moves: 14,
-    max_moves: 18, // Was 23
+    max_moves: 20,
     unlocked: false,
   });
 
@@ -246,33 +242,31 @@ function generateAllLevels(): Level[] {
     exit_y: 3,
     obstacles: JSON.stringify([{ x: 2, y: 2 }, { x: 2, y: 3 }, { x: 2, y: 4 }, { x: 3, y: 1 }, { x: 3, y: 4 }]),
     optimal_moves: 12,
-    max_moves: 16, // Was 20
+    max_moves: 17,
     unlocked: false,
   });
 
-  // Generate 100 new levels with MUCH MORE AGGRESSIVE difficulty progression
+  // Generate 100 new levels with EXTREMELY AGGRESSIVE difficulty progression
   for (let i = 0; i < 100; i++) {
     const levelId = 6 + i;
     
-    // Grid size increases every 10 levels (faster than before - was 12)
+    // Grid size increases every 8 levels (faster progression)
     const baseGridSize = 4;
-    const gridSize = Math.min(baseGridSize + Math.floor(i / 10), 8);
+    const gridSize = Math.min(baseGridSize + Math.floor(i / 8), 9);
     
-    // Obstacle count increases MORE aggressively
-    const minObstacles = 5; // Start with 5 obstacles (was 4)
-    const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 2.2); // Higher density (was 2.5)
+    // Obstacle count increases VERY aggressively
+    const minObstacles = 6;
+    const maxObstaclesForGrid = Math.floor((gridSize * gridSize) / 2.0);
     const obstacleCount = Math.min(
-      minObstacles + Math.floor(i / 4), // Increase every 4 levels (was 5)
+      minObstacles + Math.floor(i / 3),
       maxObstaclesForGrid
     );
     
-    // Start and exit positions
     const startX = 0;
     const startY = 0;
     const exitX = gridSize - 1;
     const exitY = gridSize - 1;
     
-    // Generate obstacles with pathfinding validation
     const obstacles = generateObstacles(
       gridSize,
       obstacleCount,
@@ -280,15 +274,13 @@ function generateAllLevels(): Level[] {
       { x: exitX, y: exitY }
     );
     
-    // Calculate actual optimal moves using BFS
     const actualOptimalMoves = findShortestPath(
       gridSize,
       { x: startX, y: startY },
       { x: exitX, y: exitY },
       obstacles
-    ) || (Math.abs(exitX - startX) + Math.abs(exitY - startY)); // Fallback to Manhattan distance
+    ) || (Math.abs(exitX - startX) + Math.abs(exitY - startY));
     
-    // Calculate moves with MUCH HARDER algorithm
     const { optimal, max } = calculateMovesForLevel(levelId, gridSize, obstacleCount, actualOptimalMoves);
     
     levels.push({
@@ -311,15 +303,14 @@ function generateAllLevels(): Level[] {
 const DEFAULT_LEVELS: Level[] = generateAllLevels();
 
 export async function initializeLevels(): Promise<void> {
-  console.log('Initializing levels with HARDER difficulty...');
+  console.log('Initializing levels with EXTREMELY HARD difficulty...');
   try {
     const existingLevels = await AsyncStorage.getItem(LEVELS_KEY);
     if (!existingLevels) {
       await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
       console.log('Default levels initialized - Total:', DEFAULT_LEVELS.length);
     } else {
-      // Force update to apply new HARDER difficulty
-      console.log('Updating levels with HARDER difficulty');
+      console.log('Updating levels with EXTREMELY HARD difficulty');
       await AsyncStorage.setItem(LEVELS_KEY, JSON.stringify(DEFAULT_LEVELS));
     }
   } catch (error) {

@@ -69,22 +69,25 @@ export default function ResultScreen() {
   }
 
   const isWin = resultStatus === 'win';
-  const difference = moveCount - level.optimal_moves;
   const isPerfect = moveCount === level.optimal_moves;
   const isNewBest = bestMoves === null || moveCount < bestMoves;
 
-  const resultTitle = isWin ? (isPerfect ? 'Perfect!' : 'Completed!') : 'Out of Moves!';
-  
+  let resultTitle = '';
   let resultMessage = '';
+  let movesAwayText = '';
+
   if (isWin) {
+    resultTitle = isPerfect ? 'Perfect!' : 'Completed!';
     resultMessage = isPerfect ? 'You found the optimal solution!' : 'Great job!';
   } else {
+    resultTitle = 'Out of Moves!';
     const movesFromOptimal = moveCount - level.optimal_moves;
     if (movesFromOptimal === 1) {
-      resultMessage = 'You were only 1 move away from optimal!';
+      movesAwayText = 'You were only 1 move away from optimal!';
     } else {
-      resultMessage = `You were only ${movesFromOptimal} moves away from optimal!`;
+      movesAwayText = `You were only ${movesFromOptimal} moves away from optimal!`;
     }
+    resultMessage = 'Try to find a more efficient path!';
   }
 
   return (
@@ -110,6 +113,10 @@ export default function ResultScreen() {
           </View>
           
           <Text style={styles.resultMessage}>{resultMessage}</Text>
+          
+          {!isWin && movesAwayText !== '' && (
+            <Text style={styles.movesAwayText}>{movesAwayText}</Text>
+          )}
           
           {isWin && isNewBest && (
             <View style={styles.newBestBadge}>
@@ -219,6 +226,13 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 8,
+  },
+  movesAwayText: {
+    fontSize: 16,
+    color: '#FF3B30',
+    textAlign: 'center',
+    marginTop: 12,
+    fontWeight: '600',
   },
   newBestBadge: {
     backgroundColor: colors.highlight,
