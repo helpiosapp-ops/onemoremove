@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Dimensions, ScrollView, Platform } from 'react-native';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,9 +8,12 @@ import { colors } from '@/styles/commonStyles';
 import { getLevel, saveProgress, unlockLevel, Level } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
 
-const { width } = Dimensions.get('window');
-const GRID_PADDING = 40;
-const MAX_GRID_SIZE = width - GRID_PADDING * 2;
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const IS_TABLET = SCREEN_WIDTH >= 768;
+const GRID_PADDING = IS_TABLET ? 60 : 32;
+const MAX_GRID_SIZE = Math.min(SCREEN_WIDTH - GRID_PADDING * 2, IS_TABLET ? 500 : 360);
+const CONTROL_BUTTON_SIZE = IS_TABLET ? 80 : 60;
+const CONTROL_GAP = IS_TABLET ? 16 : 12;
 
 interface Obstacle {
   x: number;
@@ -162,7 +165,7 @@ export default function GameScreen() {
               headerTintColor: colors.text,
               headerTitleStyle: {
                 fontWeight: '700',
-                fontSize: 20,
+                fontSize: IS_TABLET ? 24 : 20,
               },
             }} 
           />
@@ -334,8 +337,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     alignItems: 'center',
-    paddingTop: 16,
-    paddingBottom: 60,
+    paddingTop: IS_TABLET ? 24 : 16,
+    paddingBottom: IS_TABLET ? 80 : 60,
+    paddingHorizontal: GRID_PADDING,
   },
   centered: {
     flex: 1,
@@ -343,27 +347,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontSize: 18,
+    fontSize: IS_TABLET ? 22 : 18,
     color: colors.textSecondary,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: MAX_GRID_SIZE,
-    marginBottom: 20,
-    gap: 10,
+    marginBottom: IS_TABLET ? 28 : 20,
+    gap: IS_TABLET ? 14 : 10,
   },
   statsCard: {
     flex: 1,
     backgroundColor: colors.card,
-    borderRadius: 14,
-    padding: 12,
+    borderRadius: IS_TABLET ? 18 : 14,
+    padding: IS_TABLET ? 16 : 12,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
   },
   statsLabel: {
-    fontSize: 11,
+    fontSize: IS_TABLET ? 13 : 11,
     color: colors.textSecondary,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -371,17 +375,17 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   statsValue: {
-    fontSize: 28,
+    fontSize: IS_TABLET ? 34 : 28,
     fontWeight: '800',
     color: colors.text,
   },
   statsValueSmall: {
-    fontSize: 22,
+    fontSize: IS_TABLET ? 26 : 22,
     fontWeight: '800',
     color: colors.text,
   },
   movesRemaining: {
-    fontSize: 11,
+    fontSize: IS_TABLET ? 13 : 11,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -395,12 +399,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 10,
-    marginBottom: 36,
+    marginBottom: IS_TABLET ? 48 : 36,
   },
   gridContainer: {
     backgroundColor: colors.gridBackground,
-    borderRadius: 20,
-    padding: 8,
+    borderRadius: IS_TABLET ? 24 : 20,
+    padding: IS_TABLET ? 10 : 8,
     borderWidth: 2,
     borderColor: colors.border,
   },
@@ -409,8 +413,8 @@ const styles = StyleSheet.create({
   },
   cell: {
     backgroundColor: colors.grid,
-    margin: 2,
-    borderRadius: 6,
+    margin: IS_TABLET ? 3 : 2,
+    borderRadius: IS_TABLET ? 8 : 6,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -418,15 +422,16 @@ const styles = StyleSheet.create({
   cellContent: {
     width: '100%',
     height: '100%',
-    borderRadius: 6,
+    borderRadius: IS_TABLET ? 8 : 6,
   },
   controls: {
-    gap: 10,
-    paddingBottom: 20,
+    gap: CONTROL_GAP,
+    paddingBottom: IS_TABLET ? 40 : 20,
   },
   controlRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: CONTROL_GAP,
+    justifyContent: 'center',
   },
   controlButtonWrapper: {
     shadowColor: colors.primary,
@@ -436,16 +441,16 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   controlButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 14,
+    width: CONTROL_BUTTON_SIZE,
+    height: CONTROL_BUTTON_SIZE,
+    borderRadius: IS_TABLET ? 18 : 14,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.primaryLight,
   },
   controlText: {
-    fontSize: 30,
+    fontSize: IS_TABLET ? 38 : 30,
     color: colors.text,
     fontWeight: '700',
     textShadowColor: 'rgba(255, 255, 255, 0.3)',
@@ -460,18 +465,20 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   restartButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 14,
+    width: CONTROL_BUTTON_SIZE,
+    height: CONTROL_BUTTON_SIZE,
+    borderRadius: IS_TABLET ? 18 : 14,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.secondaryLight,
   },
   restartText: {
-    fontSize: 30,
+    fontSize: IS_TABLET ? 38 : 30,
     color: colors.text,
     fontWeight: '700',
   },
   controlSpacer: {
-    width: 64,
+    width: CONTROL_BUTTON_SIZE,
   },
 });
