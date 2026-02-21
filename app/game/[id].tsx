@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     alignItems: 'center',
     paddingTop: 16,
-    paddingBottom: 40,
+    paddingBottom: 60,
   },
   centered: {
     flex: 1,
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 10,
-    marginBottom: 24,
+    marginBottom: 36,
   },
   gridContainer: {
     backgroundColor: colors.gridBackground,
