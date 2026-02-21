@@ -59,6 +59,7 @@ export default function ResultScreen() {
   };
 
   if (!level) {
+    const loadingMessage = 'Loading...';
     return (
       <View style={styles.container}>
         <LinearGradient
@@ -68,7 +69,7 @@ export default function ResultScreen() {
           <SafeAreaView style={styles.safeArea}>
             <Stack.Screen options={{ headerShown: false }} />
             <View style={styles.centered}>
-              <Text style={styles.loadingText}>Loading...</Text>
+              <Text style={styles.loadingText}>{loadingMessage}</Text>
             </View>
           </SafeAreaView>
         </LinearGradient>
@@ -80,23 +81,25 @@ export default function ResultScreen() {
   const isPerfect = moveCount === level.optimal_moves;
   const isNewBest = bestMoves === null || moveCount < bestMoves;
 
-  let resultTitle = '';
-  let resultMessage = '';
-  let movesAwayText = '';
+  const resultTitle = isWin ? (isPerfect ? 'Perfect!' : 'Completed!') : 'Out of Moves!';
+  const resultMessage = isWin ? (isPerfect ? 'You found the optimal solution!' : 'Great job!') : 'Try to find a more efficient path!';
+  
+  const movesFromOptimal = moveCount - level.optimal_moves;
+  const movesAwayText = movesFromOptimal === 1 
+    ? 'You were only 1 move away from optimal!' 
+    : `You were only ${movesFromOptimal} moves away from optimal!`;
+  const showMovesAway = !isWin;
 
-  if (isWin) {
-    resultTitle = isPerfect ? 'Perfect!' : 'Completed!';
-    resultMessage = isPerfect ? 'You found the optimal solution!' : 'Great job!';
-  } else {
-    resultTitle = 'Out of Moves!';
-    const movesFromOptimal = moveCount - level.optimal_moves;
-    if (movesFromOptimal === 1) {
-      movesAwayText = 'You were only 1 move away from optimal!';
-    } else {
-      movesAwayText = `You were only ${movesFromOptimal} moves away from optimal!`;
-    }
-    resultMessage = 'Try to find a more efficient path!';
-  }
+  const newBestBadgeText = '🏆 New Best!';
+  const nextLevelButtonText = 'Next Level';
+  const tryAgainButtonText = 'Try Again';
+  const homeButtonText = 'Home';
+  const backToLevelsButtonText = 'Back to Levels';
+  const yourMovesLabel = 'Your Moves';
+  const optimalLabel = 'Optimal';
+  const maxAllowedLabel = 'Max Allowed';
+  const statLabelText = isWin ? optimalLabel : maxAllowedLabel;
+  const statValueText = isWin ? level.optimal_moves : level.max_moves;
 
   return (
     <View style={styles.container}>
@@ -123,7 +126,7 @@ export default function ResultScreen() {
                 
                 <View style={styles.statsContainer}>
                   <View style={styles.statItem}>
-                    <Text style={styles.statLabel}>Your Moves</Text>
+                    <Text style={styles.statLabel}>{yourMovesLabel}</Text>
                     <LinearGradient
                       colors={isWin ? [colors.primary, colors.primaryDark] : [colors.error, '#DC2626']}
                       style={styles.statValueContainer}
@@ -135,16 +138,16 @@ export default function ResultScreen() {
                   <View style={styles.statDivider} />
                   
                   <View style={styles.statItem}>
-                    <Text style={styles.statLabel}>{isWin ? 'Optimal' : 'Max Allowed'}</Text>
+                    <Text style={styles.statLabel}>{statLabelText}</Text>
                     <View style={styles.statValueContainerSecondary}>
-                      <Text style={styles.statValueSecondary}>{isWin ? level.optimal_moves : level.max_moves}</Text>
+                      <Text style={styles.statValueSecondary}>{statValueText}</Text>
                     </View>
                   </View>
                 </View>
                 
                 <Text style={styles.resultMessage}>{resultMessage}</Text>
                 
-                {!isWin && movesAwayText !== '' && (
+                {showMovesAway && (
                   <View style={styles.movesAwayContainer}>
                     <Text style={styles.movesAwayText}>{movesAwayText}</Text>
                   </View>
@@ -155,7 +158,7 @@ export default function ResultScreen() {
                     colors={[colors.secondary, colors.secondaryLight]}
                     style={styles.newBestBadge}
                   >
-                    <Text style={styles.newBestText}>🏆 New Best!</Text>
+                    <Text style={styles.newBestText}>{newBestBadgeText}</Text>
                   </LinearGradient>
                 )}
               </View>
@@ -172,7 +175,7 @@ export default function ResultScreen() {
                     colors={[colors.primary, colors.primaryDark]}
                     style={styles.button}
                   >
-                    <Text style={styles.buttonText}>Next Level</Text>
+                    <Text style={styles.buttonText}>{nextLevelButtonText}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
               )}
@@ -183,7 +186,7 @@ export default function ResultScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.secondaryButton}>
-                  <Text style={styles.secondaryButtonText}>Try Again</Text>
+                  <Text style={styles.secondaryButtonText}>{tryAgainButtonText}</Text>
                 </View>
               </TouchableOpacity>
               
@@ -197,7 +200,7 @@ export default function ResultScreen() {
                     colors={[colors.secondary, colors.secondaryLight]}
                     style={styles.button}
                   >
-                    <Text style={styles.buttonText}>Home</Text>
+                    <Text style={styles.buttonText}>{homeButtonText}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
               )}
@@ -208,7 +211,7 @@ export default function ResultScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.tertiaryButton}>
-                  <Text style={styles.tertiaryButtonText}>Back to Levels</Text>
+                  <Text style={styles.tertiaryButtonText}>{backToLevelsButtonText}</Text>
                 </View>
               </TouchableOpacity>
             </View>

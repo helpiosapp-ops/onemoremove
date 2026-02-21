@@ -71,11 +71,15 @@ export default function LevelsScreen() {
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {levels.map((level, index) => {
+            {levels.map((level) => {
               const progress = progressMap.get(level.level_id);
               const isCompleted = progress?.completed || false;
               const bestMoves = progress?.best_moves;
               const isPerfect = bestMoves === level.optimal_moves;
+              const gridSizeText = `${level.grid_size}×${level.grid_size} Grid`;
+              const bestMovesLabelText = 'Best:';
+              const completedIcon = isPerfect ? '★' : '✓';
+              const lockedIcon = '🔒';
               
               return (
                 <TouchableOpacity
@@ -113,25 +117,25 @@ export default function LevelsScreen() {
                             colors={isPerfect ? [colors.secondary, colors.secondaryLight] : [colors.success, colors.successLight]}
                             style={styles.completedBadge}
                           >
-                            <Text style={styles.completedText}>{isPerfect ? '★' : '✓'}</Text>
+                            <Text style={styles.completedText}>{completedIcon}</Text>
                           </LinearGradient>
                         </View>
                       )}
                       
                       {!level.unlocked && (
                         <View style={styles.lockedBadge}>
-                          <Text style={styles.lockedIcon}>🔒</Text>
+                          <Text style={styles.lockedIcon}>{lockedIcon}</Text>
                         </View>
                       )}
                     </View>
                     
                     <View style={styles.levelInfo}>
                       <Text style={[styles.gridSize, !level.unlocked && styles.textLocked]}>
-                        {level.grid_size}×{level.grid_size} Grid
+                        {gridSizeText}
                       </Text>
                       {bestMoves !== null && bestMoves !== undefined && (
                         <View style={styles.bestMovesContainer}>
-                          <Text style={styles.bestMovesLabel}>Best:</Text>
+                          <Text style={styles.bestMovesLabel}>{bestMovesLabelText}</Text>
                           <Text style={[styles.bestMoves, isPerfect && styles.perfectMoves]}>
                             {bestMoves}
                           </Text>

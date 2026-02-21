@@ -5,13 +5,13 @@
     "slug": "one-more-move",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/app-icon-dja.png",
+    "icon": "./assets/images/final_quest_240x240.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/app-icon-dja.png",
+      "image": "./assets/images/final_quest_240x240__.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F5F7"
+      "backgroundColor": "#0A0A0F"
     },
     "ios": {
       "supportsTablet": true,
@@ -24,8 +24,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/app-icon-dja.png",
-        "backgroundColor": "#F5F5F7"
+        "foregroundImage": "./assets/images/final_quest_240x240.png",
+        "backgroundColor": "#0A0A0F"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.onemoremove.puzzle",
@@ -45,8 +45,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": {},
-      "backendUrl": "https://ckrbk3n8cm27j6unmte7aqbuwvncgdey.app.specular.dev"
+      "router": {}
     }
   }
 }

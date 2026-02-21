@@ -8,7 +8,7 @@ import { colors } from '@/styles/commonStyles';
 import { getLevel, saveProgress, unlockLevel, Level } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 const GRID_PADDING = 40;
 const MAX_GRID_SIZE = width - GRID_PADDING * 2;
 
@@ -114,6 +114,7 @@ export default function GameScreen() {
   };
 
   if (!level) {
+    const loadingMessage = 'Loading level...';
     return (
       <View style={styles.container}>
         <LinearGradient
@@ -131,7 +132,7 @@ export default function GameScreen() {
               }} 
             />
             <View style={styles.centered}>
-              <Text style={styles.loadingText}>Loading level...</Text>
+              <Text style={styles.loadingText}>{loadingMessage}</Text>
             </View>
           </SafeAreaView>
         </LinearGradient>
@@ -142,6 +143,8 @@ export default function GameScreen() {
   const cellSize = MAX_GRID_SIZE / level.grid_size;
   const movesRemaining = level.max_moves - moveCount;
   const isLowOnMoves = movesRemaining <= 3;
+  const movesRemainingText = `${movesRemaining} left`;
+  const levelTitle = `Level ${levelId}`;
 
   return (
     <View style={styles.container}>
@@ -153,7 +156,7 @@ export default function GameScreen() {
           <Stack.Screen 
             options={{ 
               headerShown: true, 
-              title: `Level ${levelId}`, 
+              title: levelTitle, 
               headerBackTitle: 'Back',
               headerStyle: { backgroundColor: colors.background },
               headerTintColor: colors.text,
@@ -174,7 +177,7 @@ export default function GameScreen() {
                 <Text style={styles.statsLabel}>Moves</Text>
                 <Text style={styles.statsValue}>{moveCount}</Text>
                 <Text style={[styles.movesRemaining, isLowOnMoves && styles.movesRemainingWarning]}>
-                  {movesRemaining} left
+                  {movesRemainingText}
                 </Text>
               </View>
               

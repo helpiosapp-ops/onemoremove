@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, commonStyles } from '@/styles/commonStyles';
+import { colors } from '@/styles/commonStyles';
 import { initializeLevels, getFirstUncompletedLevel } from '@/utils/storage';
 import * as Haptics from 'expo-haptics';
 
@@ -30,6 +30,12 @@ export default function HomeScreen() {
     router.push('/levels');
   };
 
+  const titleLine1 = 'ONE MORE';
+  const titleLine2 = 'MOVE';
+  const subtitleText = 'A Premium Puzzle Experience';
+  const startButtonText = 'Start Game';
+  const levelsButtonText = 'View Levels';
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -39,16 +45,16 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.content}>
             <View style={styles.titleContainer}>
-              <Text style={styles.titleLine}>ONE MORE</Text>
+              <Text style={styles.titleLine}>{titleLine1}</Text>
               <LinearGradient
                 colors={[colors.primary, colors.accent]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.titleGradientWrapper}
               >
-                <Text style={styles.titleLineGradient}>MOVE</Text>
+                <Text style={styles.titleLineGradient}>{titleLine2}</Text>
               </LinearGradient>
-              <Text style={styles.subtitle}>A Premium Puzzle Experience</Text>
+              <Text style={styles.subtitle}>{subtitleText}</Text>
             </View>
             
             <View style={styles.buttonContainer}>
@@ -63,7 +69,7 @@ export default function HomeScreen() {
                   end={{ x: 1, y: 1 }}
                   style={styles.button}
                 >
-                  <Text style={styles.buttonText}>Start Game</Text>
+                  <Text style={styles.buttonText}>{startButtonText}</Text>
                 </LinearGradient>
               </TouchableOpacity>
               
@@ -73,7 +79,7 @@ export default function HomeScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.secondaryButton}>
-                  <Text style={styles.secondaryButtonText}>View Levels</Text>
+                  <Text style={styles.secondaryButtonText}>{levelsButtonText}</Text>
                 </View>
               </TouchableOpacity>
             </View>
