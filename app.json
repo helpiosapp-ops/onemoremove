@@ -7,18 +7,19 @@
     "orientation": "portrait",
     "icon": "./assets/images/final_quest_240x240.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/final_quest_240x240__.png",
       "resizeMode": "contain",
       "backgroundColor": "#0A0A0F"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.onemoremove.puzzle",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "UIRequiresFullScreen": true
+        "ITSAppUsesNonExemptEncryption": false
       },
       "buildNumber": "1"
     },
@@ -27,7 +28,6 @@
         "foregroundImage": "./assets/images/final_quest_240x240.png",
         "backgroundColor": "#0A0A0F"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.onemoremove.puzzle",
       "versionCode": 1
     },
